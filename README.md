@@ -178,6 +178,29 @@ docker run -p 3001:3001 -e JWT_SECRET=your-secret twiggy-genie
 
 ---
 
+## ✅ Feature Status
+
+| ID | Feature | Status |
+|---|---|---|
+| M1 | Auth (signup/login), profile (city, address, diet, allergens, budget), per-user isolation | ✅ Done |
+| M2 | Commerce API, filters, Haversine ETA, closed-restaurant block, order lifecycle simulator | ✅ Done |
+| M3 | Streamable HTTP MCP server (`/mcp`), bearer auth, 8 required tools, single-use `confirmation_id` | ✅ Done |
+| M4 | Multi-turn Genie agent, clarifying questions, preview & explicit confirmation before ordering | ✅ Done |
+| M5 | Hard guardrails in code (allergens, diets, >₹2,000 double confirm, prompt-injection shield) | ✅ Done |
+| M6 | Reproducible 40-intent eval harness (`npm run eval`) & honest report (`evals/REPORT.md`) | ✅ Done |
+| G1 | Streaming SSE replies with collapsible tool-call trace cards | ✅ Done |
+| G2 | Preference memory from past orders (*"your usual"*) | ✅ Done |
+| G3 | Live order tracking pushed into chat & cart via SSE | ✅ Done |
+| Bonus | Voice ordering (Web Speech API), Hinglish, Group orders (`/group/:code`), Time-of-day picks | ✅ Done |
+
+## 🤖 AI Usage Log
+
+- **Development assistance**: Used an AI coding assistant to scaffold boilerplate (Express routes, Zod schemas, React/Tailwind UI components, Vitest suite, Dockerfile, and documentation) and iteratively reviewed, tested, and audited the output.
+- **Key human/engineering audits**: Caught and fixed two real eval issues after inspecting per-intent outputs — negation-aware allergen parsing for `"no peanuts"` (intent #1), savory ingredient fallback + >₹2,000 bulk check for Pune `"paneer biryanis"` (intent #5), and strict all-in total (`subtotal + delivery + GST <= max_price`) enforcement for Mumbai `"dessert under 150"` (intent #20).
+- **Runtime agent**: Built a multi-provider LLM tool-calling adapter (`Gemini`, `Groq`, `OpenRouter`, `OpenAI`) plus a deterministic local tool-calling fallback (`genie-deterministic-v1`) so zero external API keys are required to verify the app.
+
+---
+
 ## 🏗️ Project Structure
 
 ```text

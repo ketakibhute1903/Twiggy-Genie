@@ -109,3 +109,13 @@ eta_minutes    = dish.prep_minutes + travel_minutes
 
 ### 7. LLM Provider Flexibility
 `src/agent/llmAdapter.ts` auto-detects `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, or `OPENAI_API_KEY` from `.env` and uses native tool calling with token/cost accounting. When no API key is configured, Genie seamlessly uses the built-in deterministic multi-turn tool-calling engine (`src/agent/localEngine.ts`) so the entire app, streaming traces, guardrails, and eval suite run out of the box.
+
+### 8. Key Trade-offs
+| Decision | Why We Chose It | Trade-off |
+|---|---|---|
+| **SQLite (`node:sqlite`)** instead of Postgres | Zero external DB setup, ACID `BEGIN IMMEDIATE` transactions, auto-seeds 120 restaurants & 3,000 dishes on boot, runs anywhere with Node 24 | Single-instance storage; for horizontal multi-replica scaling, move to Postgres (Neon/Supabase) |
+| **Stateless Streamable HTTP MCP** (`sessionIdGenerator: undefined`) | Zero cross-user session leakage, load-balancer friendly, works smoothly with automated eval harnesses & MCP clients | No server-initiated unsolicited MCP notifications (handled via HTTP SSE on `/api/orders/stream` for the web UI) |
+| **Dual agent mode** (Hosted LLM adapter + Deterministic local engine) | Evaluators can run the full app & 40-intent eval with `$0` cost and no API key, or attach Gemini/Groq/OpenRouter/OpenAI via `.env` | Local engine excels at structured intents/traps but is less flexible on truly novel free-form chit-chat than a hosted LLM |
+| **Code-enforced `confirmation_id` + single-use DB lock** | Stops prompt injections & accidental double orders even if an LLM misbehaves | Adds one extra round-trip (`preview_order` → `place_order`) and requires clients to pass `confirmation_id` |
+| **Strict all-in budget check** (`subtotal + delivery + GST <= max_price`) | Prevents silent budget surprises when fees push a ₹136 dish to ₹172 | Slightly fewer direct auto-adds on tight caps (offers closest options instead) |
+
